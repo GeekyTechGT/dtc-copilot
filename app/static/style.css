@@ -1,0 +1,268 @@
+/* ---- Palette: warm background, graphite text, terracotta accent ---- */
+:root {
+  --bg: #f5f4ef;
+  --surface: #ffffff;
+  --text: #2b2a27;
+  --text-soft: #6b6862;
+  --border: #e4e2db;
+  --user-bubble: #ece9e2;
+  --accent: #d97757;
+  --accent-hover: #c5663f;
+  --ok: #3f7d4f;
+  --warn: #b3541e;
+  --max-width: 740px;
+  --radius: 16px;
+  font-size: 16px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* ---- Top bar ---- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(245, 244, 239, 0.85);
+  backdrop-filter: blur(8px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.brand-mark { color: var(--accent); font-size: 18px; }
+.brand-name { letter-spacing: 0.2px; }
+
+.controls { display: flex; align-items: center; gap: 12px; }
+
+.new-chat-btn {
+  font: inherit;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.new-chat-btn:hover { background: #efede7; border-color: #d8d5cc; }
+.new-chat-btn .plus { color: var(--accent); font-weight: 700; }
+
+/* ---- Chat area ---- */
+.chat {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 20px;
+}
+
+.welcome {
+  max-width: var(--max-width);
+  margin: 10vh auto 0;
+  text-align: center;
+  color: var(--text-soft);
+}
+.welcome h1 { font-size: 28px; color: var(--text); margin: 0 0 8px; font-weight: 600; }
+.welcome p { margin: 0 0 6px; font-size: 16px; }
+.welcome .disclaimer { font-size: 13px; opacity: 0.8; }
+
+.messages {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.msg { display: flex; flex-direction: column; }
+.msg-user { align-items: flex-end; }
+.msg-assistant { align-items: flex-start; width: 100%; }
+
+.bubble-user {
+  background: var(--user-bubble);
+  padding: 11px 16px;
+  border-radius: 18px 18px 4px 18px;
+  max-width: 85%;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.assistant-body {
+  width: 100%;
+  max-width: 100%;
+}
+
+.status {
+  font-size: 13px;
+  color: var(--text-soft);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.status .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 1.1s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:.3} 50%{opacity:1} }
+
+/* ---- Markdown rendering in the assistant body ---- */
+.assistant-body p { margin: 0 0 12px; }
+.assistant-body p:last-child { margin-bottom: 0; }
+.assistant-body h1, .assistant-body h2, .assistant-body h3 { line-height: 1.3; margin: 18px 0 8px; }
+.assistant-body ul, .assistant-body ol { margin: 0 0 12px; padding-left: 22px; }
+.assistant-body li { margin: 2px 0; }
+.assistant-body a { color: var(--accent); }
+.assistant-body code {
+  background: #efece4;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-family: "SF Mono", SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 0.9em;
+}
+.assistant-body pre {
+  background: #2b2a27;
+  color: #f5f4ef;
+  padding: 14px 16px;
+  border-radius: 12px;
+  overflow-x: auto;
+  margin: 0 0 12px;
+}
+.assistant-body pre code { background: none; padding: 0; color: inherit; }
+.error-text { color: #c0392b; }
+
+/* ---- Observability badges + footer (the point of the whole project) ---- */
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+.badge {
+  font-size: 12px;
+  font-family: "SF Mono", SFMono-Regular, Consolas, monospace;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-soft);
+}
+.badge-code { color: var(--text); border-color: #d8d5cc; }
+.badge-ok { color: var(--ok); border-color: var(--ok); }
+.badge-warn { color: var(--warn); border-color: var(--warn); background: #fbeee4; }
+
+.meta-footer {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-soft);
+  font-family: "SF Mono", SFMono-Regular, Consolas, monospace;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+/* ---- Composer ---- */
+.composer-wrap {
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  padding: 14px 20px 18px;
+}
+.composer {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 8px 8px 16px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+.composer:focus-within { border-color: #cfccc2; }
+
+.composer-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  resize: none;
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  max-height: 200px;
+  line-height: 1.5;
+  padding: 6px 0;
+}
+
+.send-btn {
+  flex-shrink: 0;
+  width: 38px; height: 38px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.send-btn:hover:not(:disabled) { background: var(--accent-hover); }
+.send-btn:disabled { background: #cdc9bf; cursor: not-allowed; }
+
+.log-toggle-row {
+  max-width: var(--max-width);
+  margin: 8px auto 0;
+}
+.log-toggle {
+  font-size: 12px;
+  color: var(--text-soft);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px 0;
+  text-decoration: underline dotted;
+}
+.log-input-wrap { display: none; max-width: var(--max-width); margin: 6px auto 0; }
+.log-input-wrap.open { display: block; }
+.log-input {
+  width: 100%;
+  font-family: "SF Mono", SFMono-Regular, Consolas, monospace;
+  font-size: 12.5px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  resize: vertical;
+  min-height: 60px;
+}
+
+.hint {
+  max-width: var(--max-width);
+  margin: 8px auto 0;
+  font-size: 12px;
+  color: var(--text-soft);
+  text-align: center;
+}

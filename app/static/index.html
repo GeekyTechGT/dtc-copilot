@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DTC Copilot</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <!-- Markdown rendering (falls back to plain text if the CDN is unreachable) -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">⚙</span>
+      <span class="brand-name">DTC Copilot</span>
+    </div>
+    <div class="controls">
+      <button id="newChatBtn" class="new-chat-btn" title="Clear conversation">
+        <span class="plus">＋</span> New chat
+      </button>
+    </div>
+  </header>
+
+  <main id="chat" class="chat">
+    <div id="welcome" class="welcome">
+      <h1>Hi 👋</h1>
+      <p>
+        Ask me about an OBD-II diagnostic trouble code (e.g. <em>"What does P0301 mean?"</em>),
+        describe a symptom, or paste a synthetic DTC log fragment below.
+      </p>
+      <p class="disclaimer">Demo system over synthetic data only - not for real vehicle repairs.</p>
+    </div>
+    <div id="messages" class="messages"></div>
+  </main>
+
+  <footer class="composer-wrap">
+    <form id="composer" class="composer">
+      <textarea
+        id="input"
+        class="composer-input"
+        rows="1"
+        placeholder="Ask about a DTC code, a symptom, or paste a log…"
+        autocomplete="off"
+      ></textarea>
+      <button id="sendBtn" type="submit" class="send-btn" aria-label="Send" title="Send">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M4 12l16-8-6 8 6 8z" fill="currentColor" />
+        </svg>
+      </button>
+    </form>
+    <div class="log-toggle-row">
+      <button type="button" id="logToggleBtn" class="log-toggle">+ Attach a DTC log fragment</button>
+    </div>
+    <div id="logInputWrap" class="log-input-wrap">
+      <textarea
+        id="logInput"
+        class="log-input"
+        rows="3"
+        placeholder='{"timestamp":"2026-07-04T14:32:10Z","code":"P0301","status":"active","freeze_frame":{...}}'
+      ></textarea>
+    </div>
+    <p class="hint">Every request here also updates the Prometheus metrics on <code>/metrics</code>.</p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
