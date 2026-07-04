@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Research Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="/static/style.css" />
+  <!-- Rendering Markdown (con fallback a testo semplice se il CDN non è raggiungibile) -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">✦</span>
+      <span class="brand-name">Research Agent</span>
+    </div>
+    <div class="controls">
+      <label class="user-picker">
+        <span class="user-picker-label">Utente</span>
+        <select id="userSelect" aria-label="Seleziona utente"></select>
+      </label>
+      <button id="newChatBtn" class="new-chat-btn" title="Nuova chat">
+        <span class="plus">＋</span> Nuova chat
+      </button>
+    </div>
+  </header>
+
+  <main id="chat" class="chat">
+    <div id="welcome" class="welcome">
+      <h1>Ciao 👋</h1>
+      <p>Sono il tuo agente di ricerca. Chiedimi notizie tech o dati finanziari.</p>
+    </div>
+    <div id="messages" class="messages"></div>
+  </main>
+
+  <footer class="composer-wrap">
+    <form id="composer" class="composer">
+      <textarea
+        id="input"
+        class="composer-input"
+        rows="1"
+        placeholder="Scrivi un messaggio…"
+        autocomplete="off"
+      ></textarea>
+      <button id="sendBtn" type="submit" class="send-btn" aria-label="Invia" title="Invia">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M4 12l16-8-6 8 6 8z" fill="currentColor" />
+        </svg>
+      </button>
+    </form>
+    <p class="hint"><span id="sessionInfo"></span></p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
