@@ -1,0 +1,24 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.egg-info/
+dist/
+build/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+qdrant_storage/
+CLAUDE.md
+.claude/
+.idea/
+.vscode/
+*.log
+
+# Personal scratch notes to Claude Code, not project deliverables.
+PLAN.md
+TO_DO.md
+
