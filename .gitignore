@@ -18,7 +18,9 @@ CLAUDE.md
 .vscode/
 *.log
 
-# Personal scratch notes to Claude Code, not project deliverables.
+# Personal scratch notes, not project deliverables.
 PLAN.md
 TO_DO.md
+
+docs/*.md
 
