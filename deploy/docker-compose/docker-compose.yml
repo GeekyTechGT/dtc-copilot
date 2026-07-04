@@ -1,0 +1,69 @@
+# Full DTC Copilot stack without Kubernetes: app + Qdrant + Prometheus + Grafana.
+# Same Docker image, same dashboard JSON, same metrics as the Helm/k3d path -- just a
+# different (lighter) way to run it. See README.md "Containerized observability, no
+# Kubernetes" for usage.
+#
+# Run from the repo root:  docker compose -f deploy/docker-compose/docker-compose.yml up -d
+
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports:
+      - "${QDRANT_HOST_PORT:-6333}:6333" # exposed for local debugging (Qdrant's own dashboard at /dashboard)
+    volumes:
+      - qdrant-storage:/qdrant/storage
+
+  dtc-copilot:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    depends_on:
+      - qdrant
+    env_file:
+      - ../../.env
+    environment:
+      # Overrides .env: inside this network, Qdrant is reachable by service name, not localhost.
+      QDRANT_URL: http://qdrant:6333
+    ports:
+      - "${APP_HOST_PORT:-8000}:8000"
+
+  # One-shot ingest job: embeds data/dtc_codes.csv into Qdrant. Re-run any time with:
+  #   docker compose -f deploy/docker-compose/docker-compose.yml run --rm seed
+  seed:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    depends_on:
+      - qdrant
+    env_file:
+      - ../../.env
+    environment:
+      QDRANT_URL: http://qdrant:6333
+    entrypoint: ["sh", "-c", "sleep 5 && python -m app.rag --ingest"]
+    profiles: ["seed"] # excluded from `up`/`up -d` by default; run explicitly via `run --rm seed`
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "${PROMETHEUS_HOST_PORT:-9090}:9090"
+    depends_on:
+      - dtc-copilot
+
+  grafana:
+    image: grafana/grafana:latest
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin # local-only demo stack; change if you expose this beyond localhost
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../dashboards/llmops-overview.json:/var/lib/grafana/dashboards/llmops-overview.json:ro
+    ports:
+      - "${GRAFANA_HOST_PORT:-3000}:3000"
+    depends_on:
+      - prometheus
+
+volumes:
+  qdrant-storage:

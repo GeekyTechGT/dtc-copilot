@@ -1,0 +1,11 @@
+# Minimal Prometheus config for the docker-compose observability stack (no Kubernetes).
+# Scrapes the same /metrics endpoint the ServiceMonitor scrapes in the Helm/k3d path --
+# same app, same metrics, different transport.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: dtc-copilot
+    static_configs:
+      - targets: ["dtc-copilot:8000"]

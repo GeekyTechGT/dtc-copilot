@@ -1,0 +1,13 @@
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    # Fixed uid matching kube-prometheus-stack's own default -- deploy/dashboards/llmops-overview.json
+    # hardcodes this uid so the exact same dashboard JSON works unmodified on both paths
+    # (docker-compose here, or the Helm/k3d ServiceMonitor + sidecar path).
+    uid: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
