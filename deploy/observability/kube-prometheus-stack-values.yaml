@@ -1,0 +1,47 @@
+# Trimmed-down overrides for prometheus-community/kube-prometheus-stack on a local k3d
+# cluster (docs/build-plan.md Fase 5). Installed via:
+#   helm upgrade --install kube-prometheus-stack prometheus-community/kube-prometheus-stack \
+#     -n dtc-copilot -f deploy/observability/kube-prometheus-stack-values.yaml
+
+prometheus:
+  prometheusSpec:
+    # dtc-copilot's ServiceMonitor doesn't carry this release's own Helm labels, so it would
+    # be ignored by the default "only what I installed" selector -- pick up any ServiceMonitor
+    # in watched namespaces instead.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    retention: 6h
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        memory: 1Gi
+    storageSpec: {} # emptyDir -- fine for a disposable local demo cluster
+
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests:
+        cpu: 25m
+        memory: 64Mi
+
+grafana:
+  # Default admin password is "prom-operator" (chart default) -- fine for a local demo cluster.
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+  sidecar:
+    dashboards:
+      enabled: true
+      # Our dashboard ConfigMap (deploy/dashboards/) lives in the dtc-copilot namespace,
+      # not this release's namespace -- widen the sidecar's search.
+      searchNamespace: ALL
+      label: grafana_dashboard
+      labelValue: "1"
+
+# Full LGTM stack (Loki, Tempo) is on the roadmap -- see README. This MVP wires metrics only.
+defaultRules:
+  create: true

@@ -1,0 +1,37 @@
+{{- if .Values.seedJob.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "dtc-copilot.fullname" . }}-seed
+  labels:
+    {{- include "dtc-copilot.labels" . | nindent 4 }}
+  annotations:
+    # Runs automatically on every `helm install`/`helm upgrade` (see docs/build-plan.md Fase 5).
+    # before-hook-creation keeps the last run's Job around so `make seed` can re-trigger it
+    # with `kubectl create job --from=job/<name>` between releases.
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "0"
+    "helm.sh/hook-delete-policy": before-hook-creation
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        {{- include "dtc-copilot.selectorLabels" . | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: seed
+          image: {{ include "dtc-copilot.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          command: ["python", "-m", "app.rag", "--ingest"]
+          envFrom:
+            - configMapRef:
+                name: {{ include "dtc-copilot.fullname" . }}-config
+            - secretRef:
+                name: {{ include "dtc-copilot.secretName" . }}
+{{- end }}

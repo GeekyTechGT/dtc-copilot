@@ -1,0 +1,109 @@
+# Default values for the dtc-copilot chart.
+# Override with `--set key=value` or a separate `-f my-values.yaml` (never commit secrets).
+
+replicaCount: 1
+
+image:
+  repository: ghcr.io/ctesconi/dtc-copilot
+  tag: "" # defaults to .Chart.AppVersion when empty
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+# --- Networking ---
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8000
+
+ingress:
+  # Off by default: this MVP is reached via `kubectl port-forward` / the k3d loadbalancer
+  # port mapping (see deploy/k3d-cluster.yaml). Flip this on for a real ingress controller.
+  enabled: false
+  className: ""
+  host: dtc-copilot.local
+  annotations: {}
+
+# --- Application configuration (non-secret) -> rendered into a ConfigMap ---
+# See docs/architecture.md §6 for the full description of each variable.
+config:
+  llmProvider: groq # groq | gemini | openai | ollama
+  llmModelId: llama-3.3-70b-versatile
+  # Only read when llmProvider=ollama. In-cluster pods can't reach a laptop's localhost --
+  # point this at a reachable Ollama instance (e.g. host.k3d.internal, or an in-cluster Ollama
+  # Service) if you use that provider from a real cluster.
+  ollamaHost: http://host.k3d.internal:11434
+  # Matches `helm upgrade --install qdrant qdrant/qdrant` in the Makefile `deploy` target
+  # (release name "qdrant" -> service "qdrant", per the qdrant chart's fullname template).
+  qdrantUrl: http://qdrant.dtc-copilot.svc.cluster.local:6333
+  qdrantCollection: dtc
+  embeddingModel: BAAI/bge-small-en-v1.5
+  retrievalTopK: 5
+  # Empty = spans printed to console (kubectl logs). Point at Tempo's OTLP receiver once
+  # deployed, e.g. http://tempo.dtc-copilot.svc.cluster.local:4318
+  otelExporterOtlpEndpoint: ""
+  logLevel: INFO
+
+# --- Secret: the LLM API key ---
+# NEVER put a real key in this file. Either:
+#   helm upgrade --install dtc-copilot ./helm/dtc-copilot --set secret.llmApiKey=$GROQ_API_KEY
+# or set `secret.existingSecretName` to a Secret you created out-of-band
+# (`kubectl create secret generic my-llm-key --from-literal=LLM_API_KEY=...`).
+secret:
+  llmApiKey: ""
+  existingSecretName: ""
+
+# --- Observability ---
+serviceMonitor:
+  enabled: true
+  # Must match the release label kube-prometheus-stack's Prometheus is configured to select
+  # (kube-prometheus-stack defaults to selecting ServiceMonitors with no extra label
+  # requirement when serviceMonitorSelectorNilUsesHelmValues=false -- see
+  # deploy/observability/kube-prometheus-stack-values.yaml).
+  interval: 15s
+  path: /metrics
+  labels: {}
+
+# LLMOps Overview dashboard is provisioned separately (see deploy/dashboards/), not by this
+# chart, so it stays a single source of truth shared across environments.
+
+# --- Autoscaling (MVP: CPU-based HPA; KEDA on a custom Prometheus metric is on the roadmap) ---
+hpa:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 75
+
+# --- One-shot ingest Job (runs `python -m app.rag --ingest`) ---
+# Runs as a Helm hook on install/upgrade so `make seed` is idempotent and repeatable.
+seedJob:
+  enabled: true
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+# --- Security: non-root, read-only root filesystem where possible (docs/architecture.md §7) ---
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false # fastembed/HF cache + Python bytecode need a writable /app
+  capabilities:
+    drop: ["ALL"]
+
+serviceAccount:
+  create: true
+  name: ""
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

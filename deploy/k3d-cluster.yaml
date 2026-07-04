@@ -1,0 +1,19 @@
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: dtc-copilot
+servers: 1
+agents: 1
+ports:
+  # Optional: only useful if you later enable ingress (helm/dtc-copilot values.ingress.enabled).
+  # Grafana/Prometheus are reached via `kubectl port-forward` (see `make dashboard`), not
+  # through this load balancer, so no NodePort mapping is needed for them.
+  - port: 8081:80
+    nodeFilters:
+      - loadbalancer
+options:
+  k3s:
+    extraArgs:
+      - arg: --disable=traefik
+        nodeFilters:
+          - server:0

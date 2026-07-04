@@ -1,0 +1,18 @@
+# Minimal single-node Qdrant for a local k3d demo (docs/build-plan.md Fase 5). Installed via:
+#   helm upgrade --install qdrant qdrant/qdrant -n dtc-copilot -f deploy/observability/qdrant-values.yaml
+#
+# Service name resolves in-cluster as: qdrant.dtc-copilot.svc.cluster.local:6333
+# (matches helm/dtc-copilot/values.yaml `config.qdrantUrl` -- update both together if you
+# rename the release).
+
+replicaCount: 1
+
+persistence:
+  size: 1Gi
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 512Mi

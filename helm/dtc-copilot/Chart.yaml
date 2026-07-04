@@ -1,0 +1,15 @@
+apiVersion: v2
+name: dtc-copilot
+description: A production-grade diagnostic AI agent for automotive DTC codes, fully instrumented for LLMOps observability.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://github.com/ctesconi/dtc-copilot
+keywords:
+  - llm
+  - rag
+  - agent
+  - observability
+  - mcp
+maintainers:
+  - name: Cristian Tesconi
